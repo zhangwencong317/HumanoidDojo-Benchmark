@@ -1,5 +1,6 @@
 """Read-only Main leaderboard observer. The online monitor still controls stopping."""
 import json
+import math
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -9,6 +10,19 @@ from core import write
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'extensions/scoring/python'))
 from leaderboard import PROTOCOL, PhaseScorer, bindings, compact, sample_step, verdict
+
+
+class _HoldSeconds(dict):
+    """Keep accumulated phase and terminal holds on the 500 Hz physics grid."""
+
+    def __setitem__(self, phase, seconds):
+        # Repeated 0.002 s increments can leave an exact hold just below
+        # its threshold. Only remove roundoff close to a whole physics tick.
+        if math.isfinite(seconds):
+            on_grid = round(seconds * 500) / 500
+            if abs(seconds - on_grid) < 1e-9:
+                seconds = on_grid
+        super().__setitem__(phase, seconds)
 
 
 class LiveScorer:
@@ -29,6 +43,10 @@ class LiveScorer:
                                scene=env.scene, catalog=env.catalog, contact_information_scope='all',
                                magnet=env.magnet, whiteboard=env.whiteboard)
         self.observer = observer(view).start()
+        # Both observers initialize empty hold counters in start(). Keep this
+        # correction local to Main without editing the frozen archive scorer.
+        self.observer._durations = _HoldSeconds()
+        self.observer._terminal_durations = _HoldSeconds()
         self.origin = float(env.data.time)
         self.scorer = PhaseScorer(self.task, self.origin, scoring)
         self.step = self.samples = 0
@@ -44,15 +62,7 @@ class LiveScorer:
         if self.scorer.sealed is not None:
             return
         self.observer.capture_step()
-        if final and hasattr(self.observer, 'observe_final'):
-            observation = self.observer.observe_final()
-        elif final:
-            # The migrated part observer only exposes observe(). Bypass its
-            # repeat-frame cache for an off-grid closing sample.
-            self.observer._last_observe = None
-            observation = self.observer.observe()
-        else:
-            observation = self.observer.observe()
+        observation = self.observer.observe_final() if final else self.observer.observe()
         self.stream.write(json.dumps(observation, ensure_ascii=False, allow_nan=False)+'\n')
         self.scorer.update(observation)
         self.last_step = self.step

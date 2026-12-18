@@ -13469,8 +13469,8 @@
     },
     {
       "path": "portable/evaluation/formal_scoring.py",
-      "bytes": 4320,
-      "sha256": "852d629c88fc774911bf7a5aa11c816633fca9954a205acbfecdfa5ba5d6c3b1"
+      "bytes": 4757,
+      "sha256": "ca4511dde3a5bd5907e2e93c5e5d422bb4643140d678c52d6564dddb6da1f787"
     },
     {
       "path": "portable/evaluation/models.json",
@@ -13614,8 +13614,8 @@
     },
     {
       "path": "portable/evaluation/tests/test_leaderboard.py",
-      "bytes": 6709,
-      "sha256": "6c297b1c075b2270abc219db79af2e87f81554bbb8c4e44c34094aa0c967f639"
+      "bytes": 10493,
+      "sha256": "6957f959ccca2b9907f4c85ff949674aa70ad9e017da4b27606d9ce61a186a97"
     },
     {
       "path": "portable/evaluation/tests/test_native_execution.py",
@@ -22555,7 +22555,7 @@
     {
       "path": "resources/catalog.json",
       "bytes": 15275,
-      "sha256": "5b938c77e93007bc1e951abf2650b5983fb092c22ea71caacac6ea4715ddc846"
+      "sha256": "deeab58eab7f57461404db8930301033b962e75aa81f92d14597211eb2db7fc3"
     },
     {
       "path": "resources/command-status.json",
@@ -22720,7 +22720,7 @@
     {
       "path": "resources/scene-bundles/full40-render-control.json",
       "bytes": 1628222,
-      "sha256": "92ba7697abc76181d4ea7b3d8b35a7e8cecd476cc969f6cc74aa67a0ee067a22"
+      "sha256": "a671a5cc64b8257c485a0a829c751cacc5b73d9ec429809c396a9ba23efb201e"
     },
     {
       "path": "resources/scene-bundles/xr1-h01-741-v1.json",
@@ -27179,8 +27179,8 @@
     },
     {
       "path": "runtime/scene-bundles/full40-render-control/runtime_assets/tools/factory_scoring_20261123/g1_scoring_observer.py",
-      "bytes": 126228,
-      "sha256": "bb0bd1160916fa216d6940f93c300fc6e4acb1b79358a388121a0c197d1001ba"
+      "bytes": 126423,
+      "sha256": "b4d18d5e65ae6de37db398200d9c856e7d08a48e571d58817cd24713cc51013e"
     },
     {
       "path": "runtime/scene-bundles/full40-render-control/runtime_assets/tools/factory_scoring_20261123/g1_task_scoring.py",
@@ -32109,5 +32109,5 @@
     }
   ],
   "file_count": 6421,
-  "bytes": 137777955
+  "bytes": 137782371
 }

@@ -1910,14 +1910,18 @@ class SceneScoringObserver:
                     selected_sim_time_s=self._selected_object_time,
                     selection_rule='first_reliably_acquired_candidate_locked_until_reset')
 
-    def observe(self):
+    def observe_final(self):
+        """Bypass the sample cache while retaining elapsed time since the last observation."""
+        return self.observe(force=True)
+
+    def observe(self, *, force=False):
         if not self.started:
             self.start()
         now = float(self.d.time)
         if self._last_observe is not None and now < self._last_observe:
             raise RuntimeError('Simulation reset detected: call observer.start() after each reset')
         invalid = self._system_error or not math.isfinite(now) or not all(np.isfinite(a).all() for a in (self.d.qpos, self.d.qvel, self.d.ctrl))
-        if not invalid and self._last_observe is not None and now - self._last_observe < 1/self.thresholds['sample_hz'] - 1e-9:
+        if not force and not invalid and self._last_observe is not None and now - self._last_observe < 1/self.thresholds['sample_hz'] - 1e-9:
             return copy.deepcopy(self._last_output)
         started = time.perf_counter()
         previous_capture = self._last_capture

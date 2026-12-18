@@ -117,7 +117,7 @@
         "isaac-install-materials"
       ],
       "public_redistribution_review_complete": true,
-      "manifest_sha256": "92ba7697abc76181d4ea7b3d8b35a7e8cecd476cc969f6cc74aa67a0ee067a22",
+      "manifest_sha256": "a671a5cc64b8257c485a0a829c751cacc5b73d9ec429809c396a9ba23efb201e",
       "delivery_role": "asset_only_scene_bundle",
       "weight_separation_required": false,
       "original_mixed_archive": {

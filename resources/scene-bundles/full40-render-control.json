@@ -38891,8 +38891,8 @@
     {
       "path": "bundle/runtime_assets/tools/factory_scoring_20261123/g1_scoring_observer.py",
       "source": "runtime/scene-bundles/full40-render-control/runtime_assets/tools/factory_scoring_20261123/g1_scoring_observer.py",
-      "bytes": 126228,
-      "sha256": "bb0bd1160916fa216d6940f93c300fc6e4acb1b79358a388121a0c197d1001ba",
+      "bytes": 126423,
+      "sha256": "b4d18d5e65ae6de37db398200d9c856e7d08a48e571d58817cd24713cc51013e",
       "mode": 436
     },
     {

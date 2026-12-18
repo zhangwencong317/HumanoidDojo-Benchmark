@@ -86,6 +86,62 @@ class LeaderboardTests(unittest.TestCase):
                 self.assertEqual(row['runtime_evidence']['snapshot'], report['runtime_snapshot'])
                 self.assertEqual(read(result/'verification.json')['protocol'], PROTOCOL)
 
+    def test_live_hold_boundaries(self):
+        # Exercise the installed observer's duration and completion logic.
+        # Supply synthetic predicates and inspect the observation before aggregation.
+        def run(cls, physical, steps, required, drop):
+            task, scene = ('I01', 'factory') if physical == 'factory' else ('H01', 'home')
+            obj = object.__new__(cls)
+            data = SimpleNamespace(time=2., qpos=[], qvel=[], ctrl=[])
+            obj.__dict__.update(
+                started=True, task_id=task, d=data, _last_observe=None, _last_capture=None,
+                _system_error=None, thresholds=dict(sample_hz=20, hold_s=required),
+                _file_source_bounds=None, object_candidates=[], objects=[], _neighbors=[], pelvis=-1,
+                _durations={}, _terminal_durations={}, _completed={}, _rubric={}, _r10_cart=None,
+                rules=[dict(kind='hold', retain=True)], unavailable={}, events={}, constraints_ok=True,
+                _robot_path=0., _capture_calls=0, _max_capture_dt=0., _contact_scope={},
+                constraint_evidence={}, _region_provenance={}, _largest_collision=None)
+            obj.start = lambda: obj
+            obj.capture_step = obj._ensure_support_contacts = lambda: None
+            obj._select_scoring_object = lambda dt: None
+            obj._evaluate = obj._terminal_evaluate = lambda rule: (step != drop, {})
+            env = SimpleNamespace(task=dict(id=task), model=SimpleNamespace(opt=SimpleNamespace(timestep=.002)),
+                                  data=data, size=[], scene=scene, catalog={}, magnet=None, whiteboard=None)
+            step = 0
+            with tempfile.TemporaryDirectory() as tmp, patch('formal_scoring.PhaseScorer') as scorer, \
+                    patch('formal_scoring.bindings', return_value=(None, lambda _: obj, {})) as load:
+                scorer.return_value.sealed = None
+                live = LiveScorer(env, None, Path(tmp), dict(max_control_steps=9000))
+                with live.stream:
+                    load.assert_called_once_with(physical)
+                    for step in range(1, steps + 1):
+                        data.time += .002
+                        live.capture_step()
+                    if live.last_step != steps:
+                        live._sample(final=True)
+                return task + '-01', scorer.return_value.update.call_args.args[0]
+
+        with patch.dict(sys.modules, mujoco=unittest.mock.Mock(), numpy=unittest.mock.Mock(),
+                        g1_humanoidbench_cameras=unittest.mock.Mock()):
+            for physical in ('main', 'factory'):
+                # Avoid caching bindings that imported the stubbed dependencies.
+                _, cls, _ = bindings.__wrapped__(physical)
+                for steps, required, drop, expected in (
+                    (500, 1., None, True), (499, 1., None, False),
+                    (75, .15, None, True), (74, .15, None, False),
+                    (480, .96, None, True), (480, .960001, None, False),
+                    (500, 1., 250, False), (501, 1., 501, False),
+                ):
+                    with self.subTest(observer=physical, steps=steps, required=required, drop=drop):
+                        pid, result = run(cls, physical, steps, required, drop)
+                        self.assertEqual(result['phases'][pid]['complete'], expected)
+                        self.assertEqual(result['terminal'], expected)
+                        if steps == 480:
+                            self.assertAlmostEqual(result['metrics']['dt_s'], (480 - 458) / 500)
+                        if drop is None:
+                            self.assertAlmostEqual(result['terminal_evidence'][pid]['hold_seconds'],
+                                                   steps / 500)
+
     def test_online_review_and_error_denominators(self):
         module, _, _ = bindings()
         base = dict(model='pi05', internal_task='H09', public_task='H10', checkpoint_sha256='weights',
